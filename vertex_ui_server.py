@@ -48,9 +48,9 @@ def create_app(cfg) -> FastAPI:
     @app.post("/summary-streaming")
     async def create_summary_streaming(payload: dict, request: Request):
         async def event_generator():
-            summary = ui_summarizer.create_ui_summary(payload, 0)
-            print(summary)
             try:
+                summary = ui_summarizer.create_ui_summary(payload, 0)
+                print(summary)
                 async for event in client.run_as_loop_streaming(
                         summary, template, llm_utils.handle_fun_call,
                         1, None, max_turns, chunk):
@@ -66,23 +66,20 @@ def create_app(cfg) -> FastAPI:
     @app.post("/gene-summary-streaming")
     async def create_gene_summary_streaming(payload: dict, request: Request):
         async def event_generator():
-            # Shrink + presummary
-            if 'data' in payload and 'disease' not in payload.get('data', {}):
-                shrunk = ui_tools.shrink_payload(payload, 0)
-                presummary = ui_tools.create_ui_presummary(shrunk, 0)
-            else:
-                presummary = ui_tools.create_ui_presummary(payload, 0)
-
-            gene_dict = gene_nmf_utils.extract_genes_from_ui_nodes(presummary['nodes'])
-            nmf_result = await gene_nmf_utils.generate_nmf_presummary(
-                gene_dict, presummary['disease_name'])
-
-            if nmf_result is None:
-                yield {"event": "error", "data": json.dumps({"error": "No genes found in result"})}
-                yield {"event": "complete", "data": json.dumps({"complete": True})}
-                return
-
             try:
+                # Shrink + presummary
+                if 'data' in payload and 'disease' not in payload.get('data', {}):
+                    shrunk = ui_tools.shrink_payload(payload, 0)
+                    presummary = ui_tools.create_ui_presummary(shrunk, 0)
+                else:
+                    presummary = ui_tools.create_ui_presummary(payload, 0)
+
+                gene_dict = gene_nmf_utils.extract_genes_from_ui_nodes(presummary['nodes'])
+                nmf_result = await gene_nmf_utils.generate_nmf_presummary(
+                    gene_dict, presummary['disease_name'])
+                if nmf_result is None:
+                    raise ValueError("No genes found in result")
+
                 final_event = None
                 async for event in client.run_as_loop_streaming(
                         nmf_result.presummary, nmf_template, llm_utils.handle_fun_call,

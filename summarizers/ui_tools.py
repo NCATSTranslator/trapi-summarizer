@@ -1,13 +1,15 @@
 import jq
 from . import common_utils as cu
 
-_result_fields = ('id', 'subject', 'object', 'drug_name', 'paths')
+# Accept "drug name" as sent by ui-fe
+_result_fields = ('id', 'subject', 'object', 'drug_name: (.drug_name // ."drug name")', 'paths')
 _result_jq_expr = jq.compile(f"{{ {','.join(_result_fields)} }}")
 
 _node_fields = ('names', 'types')
 _node_jq_expr = jq.compile(f"{{ {','.join(_node_fields)} }}")
 
-_edge_fields = ('support', 'subject', 'predicate', 'object', 'publications', 'trials')
+# Default missing support to no paths
+_edge_fields = ('support: (.support // [])', 'subject', 'predicate', 'object', 'publications', 'trials')
 _edge_jq_expr = jq.compile(f"{{ {','.join(_edge_fields)} }}")
 
 _path_fields = ('subgraph',)
