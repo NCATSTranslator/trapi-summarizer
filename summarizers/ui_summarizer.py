@@ -5,7 +5,7 @@ from . import common_utils as cu
 def format_ui_summary(presummary: dict, payload: dict) -> str:
     """Format a pre-computed UI presummary into LLM-ready text."""
     node_summary = cu.create_node_data_summary(presummary['nodes'])
-    edge_summary = cu.create_edge_data_summary(presummary['edges'], 1)
+    edge_summary = cu.create_edge_data_summary(presummary['edges'])
 
     return f"""{create_query_summary(payload)}
 
