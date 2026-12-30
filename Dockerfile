@@ -11,8 +11,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Install dependencies before copying source, so source edits reuse this layer.
-COPY requirements.txt dependencies/graphwerk-0.0.0-py3-none-any.whl ./
-RUN pip install --no-cache-dir -r requirements.txt \
+COPY requirements.txt constraints.txt dependencies/graphwerk-0.0.0-py3-none-any.whl ./
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt \
  && pip install --no-cache-dir graphwerk-0.0.0-py3-none-any.whl \
  && rm graphwerk-0.0.0-py3-none-any.whl
 
